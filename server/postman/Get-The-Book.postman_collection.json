@@ -1,0 +1,1673 @@
+{
+  "info": {
+    "name": "Get The Book - Peminjaman Buku (SOA)",
+    "description": "Jalankan `npm run db:setup` lalu `npm run dev` sebelum menjalankan koleksi ini, dan jalankan folder berurutan dari atas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Persiapan (jalankan npm run db:setup sebelum collection ini)",
+      "item": [
+        {
+          "name": "Health check - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Login",
+      "item": [
+        {
+          "name": "Login admin - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"adminToken\", body.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login peminjam member (rani) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"raniToken\", body.data.token); }",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"raniId\", body.data.user.userId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rani\",\n  \"password\": \"password123\",\n  \"role\": \"peminjam\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login peminjam belum member (dewi) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"dewiToken\", body.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"dewi\",\n  \"password\": \"password123\",\n  \"role\": \"peminjam\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login password salah - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rani\",\n  \"password\": \"salah\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login akun suspended (rizky) - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rizky\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login admin lewat halaman peminjam - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"admin123\",\n  \"role\": \"peminjam\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Katalog (search, filter, detail)",
+      "item": [
+        {
+          "name": "Daftar buku - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"ada buku\", function () { pm.expect(body.data.items.length).to.be.above(0); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search \"bumi\" - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"hanya 1 hasil\", function () { pm.expect(body.data.items.length).to.eql(1); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books?q=bumi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "bumi"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter genre + bahasa - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books?genre=Novel&language=Bahasa Inggris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "genre",
+                  "value": "Novel"
+                },
+                {
+                  "key": "language",
+                  "value": "Bahasa Inggris"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail buku - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/6",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "6"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail buku tidak ada - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "9999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Katalog tanpa token - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Ajukan peminjaman (RequestLoan)",
+      "item": [
+        {
+          "name": "Cek kelayakan - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"eligible\", function () { pm.expect(body.data.eligible).to.eql(true); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests/eligibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests",
+                "eligibility"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan pinjam buku 6 - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 201\", function () { pm.response.to.have.status(201); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"loanId\", body.data.loanId); }",
+                  "{ const body = pm.response.json(); pm.test(\"status Pending\", function () { pm.expect(body.data.status).to.eql(\"Pending\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan buku yang sama lagi (duplikat) - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"kode galat DUPLICATE_ACTIVE_LOAN\", function () { pm.expect(pm.response.json().code).to.eql(\"DUPLICATE_ACTIVE_LOAN\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan buku stok 0 - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"kode galat BOOK_UNAVAILABLE\", function () { pm.expect(pm.response.json().code).to.eql(\"BOOK_UNAVAILABLE\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan oleh non-member (dewi) - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"kode galat NOT_VERIFIED\", function () { pm.expect(pm.response.json().code).to.eql(\"NOT_VERIFIED\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{dewiToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan buku tidak ada - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 9999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan tanpa token - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Batalkan ajuan (CancelLoan)",
+      "item": [
+        {
+          "name": "Batalkan ajuan Pending - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests/{{loanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests",
+                "{{loanId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Batalkan ajuan yang sudah dibatalkan - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"kode galat CANCEL_NOT_ALLOWED\", function () { pm.expect(pm.response.json().code).to.eql(\"CANCEL_NOT_ALLOWED\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests/{{loanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests",
+                "{{loanId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Batalkan ajuan milik orang lain - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests/9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests",
+                "9"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan lagi buku 6 untuk diverifikasi - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 201\", function () { pm.response.to.have.status(201); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"loanId\", body.data.loanId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-requests"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Verifikasi admin (VerifyLoan)",
+      "item": [
+        {
+          "name": "Cek stok sebelum disetujui - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"stokAwal\", body.data.availableQty); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/6/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "6",
+                "availability"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Peminjam mencoba menyetujui - FAIL",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.body.raw = JSON.stringify({ loanId: Number(pm.collectionVariables.get(\"loanId\")) });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": \"{{loanId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-verifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin menyetujui ajuan - SUCCESS",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.body.raw = JSON.stringify({ loanId: Number(pm.collectionVariables.get(\"loanId\")), decision: \"approve\" });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"status Dipinjam\", function () { pm.expect(body.data.status).to.eql(\"Dipinjam\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": \"{{loanId}}\",\n  \"decision\": \"approve\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-verifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stok berkurang 1 - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"stok turun 1\", function () { pm.expect(pm.response.json().data.availableQty).to.eql(Number(pm.collectionVariables.get(\"stokAwal\")) - 1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/books/6/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                "6",
+                "availability"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Menyetujui ajuan yang sama lagi - FAIL",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.body.raw = JSON.stringify({ loanId: Number(pm.collectionVariables.get(\"loanId\")) });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": \"{{loanId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-verifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Library peminjam memuat buku yang disetujui - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"ada loan baru\", function () { pm.expect(pm.response.json().data.items.some(function (i) { return i.loanId == pm.collectionVariables.get(\"loanId\"); })).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/borrower-libraries/{{raniId}}/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "borrower-libraries",
+                "{{raniId}}",
+                "loans"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin menolak ajuan (loan 9) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"status Ditolak\", function () { pm.expect(body.data.status).to.eql(\"Ditolak\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": 9,\n  \"decision\": \"reject\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-verifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajuan tidak ada - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": 99999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-verifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-verifications"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Monitoring, dashboard, notifikasi (admin)",
+      "item": [
+        {
+          "name": "Monitoring: filter status Terlambat - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"hanya Terlambat\", function () { pm.expect(body.data.items.every(function (i) { return i.status === \"Terlambat\"; })).to.eql(true); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loans?status=Terlambat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Terlambat"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Monitoring: tab ajuan baru - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loans?tab=requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "requests"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard oleh peminjam - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{raniToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Notifikasi baru - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?afterId=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "afterId",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Pengembalian dan akun suspended",
+      "item": [
+        {
+          "name": "Daftar peminjam (admin) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.test(\"ada akun suspended\", function () { pm.expect(body.data.items.some(function (u) { return u.accountStatus === \"suspended\"; })).to.eql(true); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buka akun saat masih ada buku terlambat - FAIL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FAIL - status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"kode galat HAS_OVERDUE_LOAN\", function () { pm.expect(pm.response.json().code).to.eql(\"HAS_OVERDUE_LOAN\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/account-reactivations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-reactivations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tandai buku terlambat dikembalikan (loan 2) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"tidak ada buku terlambat tersisa\", function () { pm.expect(pm.response.json().data.borrower.remainingOverdue).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/loan-returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loan-returns"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin membuka kembali akun - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/account-reactivations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account-reactivations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akun yang dibuka bisa login lagi (rizky) - SUCCESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUCCESS - status 200\", function () { pm.response.to.have.status(200); });",
+                  "{ const body = pm.response.json(); pm.collectionVariables.set(\"rizkyToken\", body.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rizky\",\n  \"password\": \"password123\",\n  \"role\": \"peminjam\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "raniToken",
+      "value": ""
+    },
+    {
+      "key": "dewiToken",
+      "value": ""
+    },
+    {
+      "key": "rizkyToken",
+      "value": ""
+    },
+    {
+      "key": "raniId",
+      "value": ""
+    },
+    {
+      "key": "loanId",
+      "value": ""
+    },
+    {
+      "key": "stokAwal",
+      "value": ""
+    }
+  ]
+}
