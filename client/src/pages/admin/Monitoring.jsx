@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, download } from '../../api';
-import { fmtDate, remaining } from '../../format';
+import { fmtDate, fmtDateTime, remaining } from '../../format';
 import { useToast } from '../../toast';
 import StatusBadge from '../../components/StatusBadge';
 import Modal from '../../components/Modal';
@@ -11,7 +11,7 @@ const COLUMNS = [
   ['loanId', 'ID transaksi'],
   ['bookTitle', 'Judul buku'],
   ['userName', 'Peminjam'],
-  ['submissionDate', 'Tanggal ajuan'],
+  ['submissionDate', 'Waktu ajuan'],
   ['borrowDate', 'Tanggal pinjam', 'onlyAll'],
   ['dueDate', 'Jatuh tempo', 'onlyAll'],
   ['remainingDays', 'Sisa waktu', 'onlyAll'],
@@ -172,6 +172,7 @@ export default function Monitoring() {
                     </button>
                   </th>
                 ))}
+                <th>Status akun</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -182,8 +183,8 @@ export default function Monitoring() {
                   <tr key={l.loanId}>
                     <td className="nowrap">{l.trxCode}</td>
                     <td className="col-title">{l.bookTitle}<span className="sub">{l.bookCode}</span></td>
-                    <td className="col-user">{l.userName}{l.accountStatus === 'suspended' && <span className="tag tag-warn">Suspended</span>}</td>
-                    <td className="nowrap">{fmtDate(l.submissionDate)}</td>
+                    <td className="col-user">{l.userName}<span className="sub">U{String(l.userId).padStart(3, '0')}</span></td>
+                    <td className="nowrap">{fmtDateTime(l.submissionDate)}</td>
                     {tab === 'all' && (
                       <>
                         <td className="nowrap">{fmtDate(l.borrowDate)}</td>
@@ -192,6 +193,7 @@ export default function Monitoring() {
                       </>
                     )}
                     <td><StatusBadge status={l.status} /></td>
+                    <td>{l.accountStatus === 'suspended' ? <span className="tag tag-warn">Suspended</span> : 'Aktif'}</td>
                     <td>
                       <div className="actions">
                         {l.status === 'Pending' && (

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
-import { fmtDate, remaining } from '../format';
+import { fmtDate, loanNote, remaining } from '../format';
 import { useToast } from '../toast';
 import Cover from '../components/Cover';
 import StatusBadge from '../components/StatusBadge';
@@ -60,7 +60,7 @@ export default function Library() {
 
   return (
     <>
-      <h1 className="page-title">Library saya</h1>
+      <h1 className="page-title">Library</h1>
       <div className="tabs" role="tablist">
         {[['active', 'Sedang dipinjam'], ['history', 'Riwayat']].map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
@@ -101,7 +101,9 @@ export default function Library() {
                   {l.returnDate && <div><dt>Dikembalikan</dt><dd>{fmtDate(l.returnDate)}</dd></div>}
                 </dl>
                 {l.remainingDays !== null && <p className={`rem-line rem ${rem.tone}`}>{rem.text}</p>}
+                {loanNote(l) && <p className={`loan-note ${l.status === 'Terlambat' ? 'late' : ''}`}>{loanNote(l)}</p>}
                 <div className="loan-actions">
+                  <Link className="btn btn-ghost" to={`/library/${l.loanId}`}>Lihat detail</Link>
                   {l.status === 'Pending' && <button className="btn btn-ghost" onClick={() => setCancelTarget(l)}>Batalkan ajuan</button>}
                   {l.status === 'Dipinjam' && <button className="btn btn-ghost" onClick={() => extend(l)}>Perpanjang</button>}
                 </div>

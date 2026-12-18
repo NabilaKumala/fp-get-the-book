@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Catalog from './pages/Catalog';
 import BookDetail from './pages/BookDetail';
 import Library from './pages/Library';
+import LoanDetail from './pages/LoanDetail';
 import Profile from './pages/Profile';
 import Dashboard from './pages/admin/Dashboard';
 import Monitoring from './pages/admin/Monitoring';
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/books/:bookId" element={<BookDetail />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/library" element={<Guard role="peminjam"><Library /></Guard>} />
+        <Route path="/library/:loanId" element={<Guard role="peminjam"><LoanDetail /></Guard>} />
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/dashboard" element={<Guard role="admin"><Dashboard /></Guard>} />
         <Route path="/admin/monitoring" element={<Guard role="admin"><Monitoring /></Guard>} />

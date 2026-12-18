@@ -2,6 +2,8 @@
 -- Dijalankan oleh: npm run db:setup  (menghapus & membuat ulang semua tabel)
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS error_logs;
+DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS library_loans;
 DROP TABLE IF EXISTS reviews;
@@ -53,6 +55,12 @@ CREATE TABLE loans (
   return_date DATE NULL,
   verified_at DATETIME NULL,
   extend_count TINYINT NOT NULL DEFAULT 0,
+  -- Pagar idempotensi (UC Peminjaman FR-22): satu peminjam hanya boleh punya satu transaksi aktif per buku.
+  -- Kolom ini NULL untuk transaksi selesai, sehingga UNIQUE hanya berlaku pada transaksi aktif.
+  active_key VARCHAR(30) GENERATED ALWAYS AS (
+    CASE WHEN status IN ('Pending','Dipinjam','Diperpanjang','Terlambat') THEN CONCAT(user_id, '-', book_id) END
+  ) STORED,
+  UNIQUE KEY uq_loans_active (active_key),
   FOREIGN KEY (book_id) REFERENCES books(id),
   FOREIGN KEY (user_id) REFERENCES users(id),
   INDEX idx_loans_user_status (user_id, status),
@@ -96,6 +104,31 @@ CREATE TABLE notifications (
   submission_date DATETIME NOT NULL,
   is_read TINYINT(1) NOT NULL DEFAULT 0,
   resolved TINYINT(1) NOT NULL DEFAULT 0,
+  -- Status pengiriman per transaksi (UC Notifikasi FR-03) dan jumlah percobaan kirim (FR-04)
+  delivery_status ENUM('Terkirim','Terkirim ulang') NOT NULL DEFAULT 'Terkirim',
+  attempts TINYINT NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_notif_loan (loan_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Milik LogService (utility): jejak audit transaksi (siapa, kapan, dari perangkat apa)
+CREATE TABLE audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  loan_id INT NULL,
+  user_id INT NULL,
+  action VARCHAR(30) NOT NULL,
+  detail VARCHAR(200) NULL,
+  source_ip VARCHAR(64) NULL,
+  device VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_loan (loan_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Milik LogService (utility): kegagalan penyimpanan/pengambilan transaksi dan kegagalan lain di server
+CREATE TABLE error_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  operation VARCHAR(60) NOT NULL,
+  loan_id INT NULL,
+  message VARCHAR(300) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

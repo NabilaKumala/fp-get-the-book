@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
@@ -42,7 +42,10 @@ export default function BookDetail() {
     }
   }
 
+  const inFlight = useRef(false);
   async function confirmBorrow() {
+    if (inFlight.current) return; // cegah klik ganda sebelum respons datang
+    inFlight.current = true;
     setSubmitting(true);
     try {
       const loan = await api('/loan-requests', { method: 'POST', body: { bookId: Number(bookId) } });
@@ -50,6 +53,7 @@ export default function BookDetail() {
     } catch (e) {
       setDialog({ type: 'blocked', code: e.code, message: e.message });
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
       refresh();
     }
@@ -148,7 +152,7 @@ export default function BookDetail() {
           onClose={close}
           actions={<>
             {dialog.code === 'NOT_VERIFIED' && <button className="btn" onClick={() => navigate('/profil')}>Lihat profil</button>}
-            {dialog.code === 'DUPLICATE_ACTIVE_LOAN' && <button className="btn" onClick={() => navigate('/library')}>Lihat library saya</button>}
+            {dialog.code === 'DUPLICATE_ACTIVE_LOAN' && <button className="btn" onClick={() => navigate('/library')}>Lihat Library</button>}
             <button className="btn btn-ghost" onClick={close}>Tutup</button>
           </>}
         >
@@ -161,11 +165,12 @@ export default function BookDetail() {
           tone="ok"
           onClose={close}
           actions={<>
-            <button className="btn" onClick={() => navigate('/library')}>Lihat library saya</button>
+            <button className="btn" onClick={() => navigate('/library')}>Lihat Library</button>
             <button className="btn btn-ghost" onClick={close}>Tutup</button>
           </>}
         >
-          <p>Ajuan <strong>{trxCode(dialog.loan.loanId)}</strong> untuk <strong>{book.title}</strong> berstatus Pending. Kamu bisa membatalkannya dari library selama belum diverifikasi admin.</p>
+          <p>Ajuan <strong>{dialog.loan.trxCode || trxCode(dialog.loan.loanId)}</strong> untuk <strong>{book.title}</strong> berstatus Pending. Kamu bisa membatalkannya dari Library selama belum diverifikasi admin.</p>
+          <p className="muted">Batas pengembalian: {dialog.loan.loanDays} hari sejak ajuan disetujui admin.</p>
         </Modal>
       )}
     </>

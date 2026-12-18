@@ -6,10 +6,11 @@ const express = require('express');
 const svc = require('../lib/serviceClient');
 const { ok, ApiError } = require('../lib/respond');
 const { allow } = require('../middleware/auth');
+const logger = require('../lib/logger');
 
 const router = express.Router();
 
-const SAVE_FAILED = () => new ApiError(500, 'SAVE_FAILED', 'Gagal menyimpan perubahan data');
+const SAVE_FAILED = () => { logger.error('loan.verify', 'Gagal menyimpan perubahan data'); return new ApiError(500, 'SAVE_FAILED', 'Gagal menyimpan perubahan data'); };
 const quiet = (label) => (e) => console.error(`Kompensasi gagal (${label}):`, e.message);
 
 const resolveNotification = (loanId) =>

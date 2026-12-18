@@ -15,7 +15,10 @@ for (const key of ['JWT_SECRET', 'INTERNAL_KEY']) {
 
 const app = express();
 const origins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim());
-app.use(cors({ origin: origins }));
+// Origin client yang diizinkan: daftar CLIENT_ORIGIN + otomatis localhost / IP jaringan lokal (port dev Vite).
+// Jadi client bisa dibuka lewat http://192.168.x.x:5173 tanpa mengubah .env.
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+):(5173|4173)$/;
+app.use(cors({ origin: (origin, cb) => cb(null, !origin || origins.includes(origin) || LOCAL_ORIGIN.test(origin)) }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {
@@ -54,7 +57,9 @@ api.use('/books', require('./services/book.service'));
 api.use('/users', require('./services/user.service'));
 api.use('/loans', loanRouter);
 api.use('/borrower-libraries', require('./services/library.service'));
-api.use('/notifications', require('./services/notification.service'));
+const notifRouter = require('./services/notification.service');
+api.use('/notifications', notifRouter);
+api.use('/logs', require('./services/log.service'));
 
 app.use('/api/v1', api);
 
@@ -65,6 +70,7 @@ app.use((err, req, res, next) => {
   if (err instanceof ApiError) return fail(res, err.status, err.code, err.message);
   if (err.type === 'entity.parse.failed') return fail(res, 400, 'INVALID_JSON', 'Format JSON tidak valid');
   console.error(err);
+  require('./lib/logger').error(`${req.method} ${req.path}`, err);
   fail(res, 500, 'INTERNAL_ERROR', 'Terjadi kesalahan pada server');
 });
 
@@ -72,7 +78,7 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Get The Book API berjalan di http://localhost:${PORT}/api/v1`);
   // Cek keterlambatan saat start, lalu tiap 10 menit
-  const run = () => syncOverdue().catch((e) => console.error('syncOverdue gagal:', e.message));
+  const run = () => syncOverdue().then(() => notifRouter.resendMissing()).catch((e) => console.error('syncOverdue gagal:', e.message));
   setTimeout(run, 1000);
   setInterval(run, 10 * 60 * 1000).unref();
 });

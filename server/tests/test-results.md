@@ -1,6 +1,6 @@
 # Hasil Pengujian API Get The Book
 
-Dijalankan: 14/12/2026, 08.53.42 | Total: 55 | Lulus: 55 | Gagal: 0
+Dijalankan: 18/12/2026, 14.58.25 | Total: 63 | Lulus: 63 | Gagal: 0
 
 | No | Skenario Uji | Request | Expected Status Code | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|---|
@@ -59,3 +59,11 @@ Dijalankan: 14/12/2026, 08.53.42 | Total: 55 | Lulus: 55 | Gagal: 0
 | 53 | Admin membuka kembali akun | POST /account-reactivations | 200 | accountStatus = active | 200 - Akun peminjam berhasil dibuka kembali | PASS |
 | 54 | Akun yang sudah dibuka bisa login lagi | POST /auth/login | 200 | Token dikembalikan | 200 - Login berhasil | PASS |
 | 55 | Akun aktif kembali bisa mengajukan peminjaman | POST /loan-requests | 201 | Ajuan dibuat | 201 - Ajuan peminjaman berhasil dicatat. Silakan tunggu verifikasi admin | PASS |
+| 56 | 5 klik "Pinjam" bersamaan -> hanya 1 transaksi tercatat | POST /loan-requests x5 (paralel) | 201 | 1 respons 201, sisanya 409 DUPLICATE_ACTIVE_LOAN | 201 - Ajuan peminjaman berhasil dicatat. Silakan tunggu verifikasi admin | PASS |
+| 57 | Respons ajuan memuat kode transaksi & batas pengembalian | POST /loan-requests | 201 | trxCode TRX..., loanDays = 7 | 201 - Ajuan peminjaman berhasil dicatat. Silakan tunggu verifikasi admin | PASS |
+| 58 | Audit log mencatat ajuan (user, waktu, perangkat) | GET /logs/audit?loanId= | 200 | Ada aksi REQUEST dengan device terisi | 200 - Audit log transaksi | PASS |
+| 59 | Peminjam tidak boleh membaca audit log | GET /logs/audit | 403 | FORBIDDEN | 403 - Anda tidak memiliki akses ke fitur ini | PASS |
+| 60 | Admin membaca log error | GET /logs/errors | 200 | Daftar log (boleh kosong) | 200 - Log error | PASS |
+| 61 | Notifikasi mencatat status pengiriman | GET /notifications | 200 | Setiap item punya deliveryStatus = Terkirim | 200 - Daftar notifikasi | PASS |
+| 62 | Ayu membatalkan ajuan uji | DELETE /loan-requests/:id | 200 | Dibatalkan | 200 - Ajuan peminjaman dibatalkan | PASS |
+| 63 | Setelah dibatalkan, buku yang sama boleh diajukan lagi | POST /loan-requests | 201 | Ajuan baru dibuat | 201 - Ajuan peminjaman berhasil dicatat. Silakan tunggu verifikasi admin | PASS |

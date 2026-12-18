@@ -13,7 +13,7 @@ const MENU_ADMIN = [
 ];
 const MENU_PEMINJAM = [
   ['/katalog', 'Beranda', 'catalog'],
-  ['/library', 'Library Saya', 'library'],
+  ['/library', 'Library', 'library'],
   ['/profil', 'Profil', 'profile'],
 ];
 

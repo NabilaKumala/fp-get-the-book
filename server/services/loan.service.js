@@ -4,6 +4,7 @@ const db = require('../lib/db');
 const svc = require('../lib/serviceClient');
 const { ok, ApiError } = require('../lib/respond');
 const { allow, internalOnly } = require('../middleware/auth');
+const logger = require('../lib/logger');
 
 const router = express.Router();
 
@@ -181,7 +182,7 @@ router.get('/:loanId', async (req, res) => {
 
 // ---------------------------------------------------------------- Create Loan (antar-service)
 router.post('/', internalOnly, async (req, res) => {
-  const { bookId, userId } = req.body || {};
+  const { bookId, userId, audit = {} } = req.body || {};
   if (!bookId || !userId) throw new ApiError(400, 'VALIDATION_ERROR', 'bookId dan userId wajib diisi');
   let insertId;
   try {
@@ -192,9 +193,12 @@ router.post('/', internalOnly, async (req, res) => {
     insertId = r.insertId;
   } catch (e) {
     if (e.code === 'ER_NO_REFERENCED_ROW_2') throw new ApiError(400, 'INVALID_REFERENCE', 'Buku atau peminjam tidak valid');
+    // Pagar idempotensi di database: dua permintaan bersamaan untuk buku yang sama, hanya satu yang lolos
+    if (e.code === 'ER_DUP_ENTRY') throw new ApiError(409, 'DUPLICATE_ACTIVE_LOAN', 'Kamu sudah memiliki ajuan atau peminjaman aktif untuk buku ini');
     throw e;
   }
   const loan = await getLoan(insertId);
+  await logger.audit({ loanId: insertId, userId, action: 'REQUEST', detail: 'Ajuan peminjaman dicatat', ip: audit.ip, device: audit.device });
   ok(res, 201, 'Peminjaman dicatat', { loanId: loan.loanId, status: loan.status, submissionDate: loan.submissionDate });
 });
 
@@ -225,6 +229,7 @@ router.put('/:loanId/status', internalOnly, async (req, res) => {
     throw new ApiError(409, 'ALREADY_PROCESSED', 'Status peminjaman sudah berubah, muat ulang data');
   }
   const updated = await getLoan(loan.loanId);
+  if (!force) await logger.audit({ loanId: loan.loanId, userId: loan.userId, action: `STATUS_${status.toUpperCase()}`, detail: `${loan.status} -> ${status}` });
   ok(res, 200, 'Status peminjaman diperbarui', {
     loanId: updated.loanId,
     status: updated.status,

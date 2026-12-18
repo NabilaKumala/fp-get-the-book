@@ -201,6 +201,29 @@ const login = async (identifier, password) => (await call('POST', '/auth/login',
   await t('Akun aktif kembali bisa mengajukan peminjaman', 'POST /loan-requests', 201, 'Ajuan dibuat',
     () => call('POST', '/loan-requests', { token: nadia.token, body: { bookId: 7 } }));
 
+  // ============ Idempotensi, audit log, notifikasi (FR tambahan)
+  const burst = await Promise.all(Array.from({ length: 5 }, () => call('POST', '/loan-requests', { token: ayu.token, body: { bookId: 8 } })));
+  const burstOk = burst.filter((r) => r.status === 201);
+  await t('5 klik "Pinjam" bersamaan -> hanya 1 transaksi tercatat', 'POST /loan-requests x5 (paralel)', 201, '1 respons 201, sisanya 409 DUPLICATE_ACTIVE_LOAN',
+    async () => burstOk[0] || burst[0],
+    () => burstOk.length === 1 && burst.filter((r) => r.status === 409 && r.json.code === 'DUPLICATE_ACTIVE_LOAN').length === 4);
+  await t('Respons ajuan memuat kode transaksi & batas pengembalian', 'POST /loan-requests', 201, 'trxCode TRX..., loanDays = 7',
+    async () => burstOk[0], (r) => /^TRX\d{5}$/.test(r.json.data.trxCode) && r.json.data.loanDays === 7);
+  const dupLoanId = burstOk[0].json.data.loanId;
+  await t('Audit log mencatat ajuan (user, waktu, perangkat)', 'GET /logs/audit?loanId=', 200, 'Ada aksi REQUEST dengan device terisi',
+    () => call('GET', `/logs/audit?loanId=${dupLoanId}`, { token: admin }),
+    (r) => r.json.data.items.some((i) => i.action === 'REQUEST' && i.device && i.createdAt && i.userId === ayu.user.userId));
+  await t('Peminjam tidak boleh membaca audit log', 'GET /logs/audit', 403, 'FORBIDDEN',
+    () => call('GET', '/logs/audit', { token: ayu.token }));
+  await t('Admin membaca log error', 'GET /logs/errors', 200, 'Daftar log (boleh kosong)',
+    () => call('GET', '/logs/errors', { token: admin }), (r) => Array.isArray(r.json.data.items));
+  await t('Notifikasi mencatat status pengiriman', 'GET /notifications', 200, 'Setiap item punya deliveryStatus = Terkirim',
+    () => call('GET', '/notifications', { token: admin }), (r) => r.json.data.items.length > 0 && r.json.data.items.every((i) => i.deliveryStatus && i.attempts >= 1));
+  await t('Ayu membatalkan ajuan uji', 'DELETE /loan-requests/:id', 200, 'Dibatalkan',
+    () => call('DELETE', `/loan-requests/${dupLoanId}`, { token: ayu.token }));
+  await t('Setelah dibatalkan, buku yang sama boleh diajukan lagi', 'POST /loan-requests', 201, 'Ajuan baru dibuat',
+    () => call('POST', '/loan-requests', { token: ayu.token, body: { bookId: 8 } }));
+
   // ============ Laporan
   const failed = rows.filter((r) => !r.passed).length;
   const md = [

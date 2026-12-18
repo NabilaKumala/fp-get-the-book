@@ -390,3 +390,11 @@ tbody tr:hover { background: #f6edd7; }
 .ms-opt.on { background: rgba(41, 67, 58, 0.12); color: var(--green); font-weight: 600; }
 .ms-panel { white-space: nowrap; }
 @media (max-width: 640px) { .ms-btn { min-width: 0; } .filter-row > .ms { flex: 1 1 140px; } }
+
+/* Catatan di kartu Library & halaman detail transaksi */
+.loan-note { margin: 8px 0 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 0.9rem; }
+.loan-note.late { border-color: #c98c84; color: #7b2d26; }
+.trx-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 14px 0 18px; }
+.trx-dl dt { color: var(--muted); }
+.trx-dl dd { margin: 0; font-weight: 500; }
+.detail-head { display: flex; gap: 22px; align-items: flex-start; }

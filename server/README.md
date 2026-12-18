@@ -106,8 +106,3 @@ Jika sampul tidak ada / offline, client memakai sampul kain bawaan.
 - Akun dibuka kembali admin lewat `POST /account-reactivations {userId}`, hanya jika semua buku terlambat sudah dikembalikan (409 `HAS_OVERDUE_LOAN`).
 - `POST /auth/login` menerima `role` opsional (`admin` / `peminjam`); role tidak cocok -> 403 `ROLE_MISMATCH`.
 - `GET /users` (admin): daftar peminjam + jumlah buku terlambat.
-
-## Koleksi Postman
-
-`postman/Get-The-Book.postman_collection.json` (42 request, 58 pengecekan; nama berakhiran SUCCESS atau FAIL = hasil yang diharapkan).
-Dibuat oleh `node postman/build-collection.js`. Jalankan `npm run db:setup` sebelum tiap putaran.

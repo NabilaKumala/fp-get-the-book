@@ -4,6 +4,7 @@ const express = require('express');
 const svc = require('../lib/serviceClient');
 const { ok, ApiError } = require('../lib/respond');
 const { allow } = require('../middleware/auth');
+const logger = require('../lib/logger');
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ router.delete('/:loanId', allow('peminjam'), async (req, res) => {
     r = await svc.put(`/loans/${loan.loanId}/status`, { status: 'Dibatalkan' });
   } catch (e) {
     if (e.status === 409) throw new ApiError(409, 'CANCEL_NOT_ALLOWED', 'Ajuan tidak dapat dibatalkan karena sudah diproses admin');
+    await logger.error('loan.cancel', e, loan.loanId);
     throw new ApiError(500, 'CANCEL_FAILED', 'Gagal melakukan pembatalan. Silakan coba lagi');
   }
   await svc.put('/notifications/resolve', { loanId: loan.loanId }).catch((e) => console.error('Resolve notifikasi gagal:', e.message));

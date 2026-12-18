@@ -88,7 +88,7 @@ export default function Catalog() {
             {genres.map((g) => (
               <button key={`g-${g}`} className="chip on" onClick={() => setGenres(genres.filter((x) => x !== g))} aria-label={`Hapus filter genre ${g}`}>{g} <span aria-hidden="true">×</span></button>
             ))}
-            <button className="link-btn" onClick={reset}>Hapus semua</button>
+            <button className="link-btn" onClick={reset}>Reset Filter</button>
           </div>
         )}
       </section>
@@ -98,8 +98,8 @@ export default function Catalog() {
       {books && books.length === 0 && (
         <div className="empty">
           <h2>Buku tidak ditemukan</h2>
-          <p>Coba kata kunci lain atau kurangi filter yang aktif.</p>
-          {hasFilter && <button className="btn" onClick={reset}>Hapus semua</button>}
+          <p>Tidak ditemukan buku yang sesuai dengan kata kunci pencarian atau filter yang diaplikasikan. Coba kembali dengan kata kunci atau filter lainnya.</p>
+          {hasFilter && <button className="btn" onClick={reset}>Reset Filter</button>}
         </div>
       )}
       {books && books.length > 0 && (
