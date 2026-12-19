@@ -7,16 +7,10 @@ import PublicHeader from '../components/PublicHeader';
 const ROLES = {
   admin: {
     title: 'Login Admin',
-    demo: [{ label: 'Admin', id: 'admin', pw: 'admin123' }],
     other: ['Bukan admin?', 'Masuk sebagai peminjam', '/login/peminjam'],
   },
   peminjam: {
     title: 'Login Peminjam',
-    demo: [
-      { label: 'Peminjam (member)', id: 'rani', pw: 'password123' },
-      { label: 'Peminjam belum member', id: 'dewi', pw: 'password123' },
-      { label: 'Peminjam suspended (ditolak)', id: 'rizky', pw: 'password123' },
-    ],
     other: ['Admin perpustakaan?', 'Masuk sebagai admin', '/login/admin'],
   },
 };
@@ -74,16 +68,6 @@ export default function Login() {
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn" disabled={busy}>{busy ? 'Memproses...' : 'Login'}</button>
 
-          <div className="demo">
-            <p className="muted">Akun demo (klik untuk mengisi)</p>
-            <div className="chips">
-              {cfg.demo.map((d) => (
-                <button type="button" key={d.id} className="chip" onClick={() => { setIdentifier(d.id); setPassword(d.pw); setError(''); }}>
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
           <p className="login-switch muted">
             {cfg.other[0]} <Link to={cfg.other[2]}>{cfg.other[1]}</Link>
           </p>
